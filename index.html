@@ -1,0 +1,100 @@
+
+<div style="position:relative;width:100%;height:750px;">
+<div id="map" style="width:100%;height:100%;border-radius:var(--border-radius-lg);overflow:hidden;"></div>
+
+<div id="legend" style="position:absolute;bottom:20px;left:12px;z-index:1000;background:rgba(255,255,255,0.96);border:0.5px solid #ddd;border-radius:10px;padding:12px 14px;font-family:'Helvetica Neue',Arial,sans-serif;font-size:11px;color:#222;min-width:170px;">
+  <div style="font-weight:700;font-size:11px;margin-bottom:8px;color:#444;text-transform:uppercase;letter-spacing:0.05em;">Interventions</div>
+  <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px;"><span style="width:11px;height:11px;border-radius:50%;background:#4CAF50;display:inline-block;flex-shrink:0;"></span>1 – 30</div>
+  <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px;"><span style="width:11px;height:11px;border-radius:50%;background:#FFC107;display:inline-block;flex-shrink:0;"></span>31 – 80</div>
+  <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px;"><span style="width:11px;height:11px;border-radius:50%;background:#FF7043;display:inline-block;flex-shrink:0;"></span>81 – 150</div>
+  <div style="display:flex;align-items:center;gap:8px;margin-bottom:10px;"><span style="width:11px;height:11px;border-radius:50%;background:#E53935;display:inline-block;flex-shrink:0;"></span>151+</div>
+  <div style="border-top:0.5px solid #eee;padding-top:8px;">
+    <div style="font-weight:700;font-size:10px;color:#888;text-transform:uppercase;letter-spacing:0.05em;margin-bottom:6px;">Chiffre = nb volontaires</div>
+    <div style="display:flex;align-items:center;gap:8px;"><div style="width:18px;height:18px;border-radius:50%;background:#FF7043;display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:700;color:#fff;flex-shrink:0;">3</div><span>3 volontaires dans la ville</span></div>
+  </div>
+</div>
+</div>
+
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+const map = L.map('map', { zoomControl: true, attributionControl: false }).setView([48.82, 2.33], 11);
+L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager_nolabels/{z}/{x}/{y}{r}.png', { subdomains: 'abcd', maxZoom: 18 }).addTo(map);
+
+const cities = [
+  { city: "Paris",                 lat: 48.8566, lng: 2.3522, total: 367, n: 10, lx:8,  ly:-14, people:[{n:"LOKONON Marleine",v:181},{n:"JOURDAN Frédéric",v:184},{n:"GILLARD Etienne",v:55},{n:"TOURE Fanta",v:40},{n:"DUBOIS Laure",v:33},{n:"SHAN SEI FAN Christelle",v:10},{n:"FAYET Sophie",v:9},{n:"VOLLMAR RIFFATERRE Serge",v:6},{n:"NDIAYE Safietou",v:6},{n:"BEZERRA CARDOSO Mauricio",v:4}] },
+  { city: "Bourg-la-Reine",        lat: 48.7796, lng: 2.3156, total: 311, n: 3,  lx:8,  ly:4,   people:[{n:"JOURDAN Frédéric",v:184},{n:"BAKKOURY Abdallah",v:73},{n:"PAYS Marie-France",v:54}] },
+  { city: "Meudon",                lat: 48.8134, lng: 2.2350, total: 227, n: 2,  lx:-64,ly:4,   people:[{n:"RULLIER Pierre",v:183},{n:"THRIERR Olivier",v:44}] },
+  { city: "Noisy-le-Sec",          lat: 48.8942, lng: 2.4519, total: 212, n: 1,  lx:8,  ly:4,   people:[{n:"COUDERT Guy",v:212}] },
+  { city: "Massy",                 lat: 48.7308, lng: 2.2717, total: 163, n: 1,  lx:8,  ly:4,   people:[{n:"GANTSIE Antony",v:163}] },
+  { city: "Dammarie-les-Lys",      lat: 48.5100, lng: 2.6450, total: 153, n: 1,  lx:8,  ly:4,   people:[{n:"JAAFRI Nima",v:153}] },
+  { city: "Persan",                lat: 49.0870, lng: 2.0730, total: 132, n: 1,  lx:8,  ly:4,   people:[{n:"VINCENT Cyrille",v:132}] },
+  { city: "Clamart",               lat: 48.7997, lng: 2.2639, total: 126, n: 1,  lx:-54,ly:-14, people:[{n:"RUBIN Claire",v:126}] },
+  { city: "Orsay",                 lat: 48.6985, lng: 2.1900, total: 113, n: 1,  lx:8,  ly:4,   people:[{n:"RODA Catherine",v:113}] },
+  { city: "Levallois",             lat: 48.8953, lng: 2.2876, total: 97,  n: 3,  lx:8,  ly:-14, people:[{n:"KEISER Anne",v:74},{n:"GERARD Stéphanie",v:12},{n:"MALPHETTES Marie",v:11}] },
+  { city: "Antony",                lat: 48.7530, lng: 2.3006, total: 93,  n: 2,  lx:8,  ly:4,   people:[{n:"VAN RENTERGHEM Carole",v:53},{n:"CESTRE Thierry",v:40}] },
+  { city: "Fontenay-aux-Roses",    lat: 48.7896, lng: 2.2886, total: 87,  n: 2,  lx:8,  ly:14,  people:[{n:"MINACORI Patricia",v:52},{n:"VIBERT Jacques",v:35}] },
+  { city: "Chartrettes",           lat: 48.4500, lng: 2.7000, total: 59,  n: 1,  lx:8,  ly:4,   people:[{n:"BARGEAULT Fabrice",v:59}] },
+  { city: "Marly-le-Roi",          lat: 48.8659, lng: 2.0869, total: 53,  n: 1,  lx:8,  ly:4,   people:[{n:"BOUCHET Philippe",v:53}] },
+  { city: "Versailles",            lat: 48.8014, lng: 2.1301, total: 46,  n: 2,  lx:8,  ly:4,   people:[{n:"DEBREUIL Laurence",v:24},{n:"COUILLET Patrice",v:22}] },
+  { city: "Saint-Cloud",           lat: 48.8446, lng: 2.2140, total: 45,  n: 1,  lx:-72,ly:-14, people:[{n:"MONTET Alain",v:45}] },
+  { city: "Vincennes",             lat: 48.8479, lng: 2.4390, total: 43,  n: 1,  lx:8,  ly:-14, people:[{n:"MEURIC-METENIER Marie-Hélène",v:43}] },
+  { city: "Viroflay",              lat: 48.7988, lng: 2.1683, total: 41,  n: 1,  lx:-48,ly:14,  people:[{n:"ROSSI Jean-Pierre",v:41}] },
+  { city: "Orgeval",               lat: 48.9700, lng: 1.9800, total: 27,  n: 1,  lx:8,  ly:4,   people:[{n:"BEAUFILS Christophe",v:27}] },
+  { city: "Maisons-Alfort",        lat: 48.8060, lng: 2.4290, total: 22,  n: 1,  lx:8,  ly:14,  people:[{n:"TIREL Anny",v:22}] },
+  { city: "Cormeilles",            lat: 49.0380, lng: 2.1960, total: 19,  n: 1,  lx:8,  ly:4,   people:[{n:"GUITTON François",v:19}] },
+  { city: "Châtillon",             lat: 48.8010, lng: 2.2860, total: 18,  n: 1,  lx:8,  ly:14,  people:[{n:"MICHAUD Isabelle",v:18}] },
+  { city: "Goussainville",         lat: 49.0310, lng: 2.4670, total: 18,  n: 1,  lx:8,  ly:4,   people:[{n:"COELHO DE CARVALHO Moniz Ann",v:18}] },
+  { city: "Maisons-Laffitte",      lat: 48.9494, lng: 2.1477, total: 16,  n: 1,  lx:8,  ly:4,   people:[{n:"HAGARD Patrick",v:16}] },
+  { city: "Montrouge",             lat: 48.8175, lng: 2.3181, total: 15,  n: 1,  lx:-66,ly:14,  people:[{n:"PITRE Adélaïde",v:15}] },
+  { city: "Ville-d'Avray",         lat: 48.8239, lng: 2.1856, total: 12,  n: 1,  lx:-70,ly:4,   people:[{n:"CANS Denis",v:12}] },
+  { city: "Rueil-Malmaison",       lat: 48.8773, lng: 2.1888, total: 11,  n: 1,  lx:8,  ly:-14, people:[{n:"DESCAT Catherine",v:11}] },
+  { city: "Livry-Gargan",          lat: 48.9193, lng: 2.5398, total: 11,  n: 1,  lx:8,  ly:4,   people:[{n:"OURAOU Samir",v:11}] },
+  { city: "Saint-Maurice",         lat: 48.8116, lng: 2.4534, total: 11,  n: 1,  lx:8,  ly:14,  people:[{n:"GLIKSON Armelle",v:11}] },
+  { city: "Chelles",               lat: 48.8815, lng: 2.5997, total: 10,  n: 1,  lx:8,  ly:4,   people:[{n:"MENARD Marc",v:10}] },
+  { city: "Sèvres",                lat: 48.8209, lng: 2.2120, total: 10,  n: 1,  lx:-44,ly:14,  people:[{n:"LYON-CAEN Agnès",v:10}] },
+  { city: "Charenton",             lat: 48.8194, lng: 2.4146, total: 9,   n: 1,  lx:8,  ly:-14, people:[{n:"LEVY-BRUHL Daniel",v:9}] },
+  { city: "Sannois",               lat: 48.9739, lng: 2.2539, total: 8,   n: 1,  lx:8,  ly:4,   people:[{n:"PICHON Pierre-Louis",v:8}] },
+  { city: "Garches",               lat: 48.8413, lng: 2.1821, total: 8,   n: 1,  lx:-52,ly:4,   people:[{n:"MECHALI Viviane",v:8}] },
+  { city: "Conflans-Ste-Honorine", lat: 49.0006, lng: 2.0990, total: 8,   n: 1,  lx:8,  ly:-14, people:[{n:"FOURNIER-LAURENT Monique",v:8}] },
+  { city: "Cergy",                 lat: 49.0360, lng: 2.0760, total: 7,   n: 1,  lx:8,  ly:14,  people:[{n:"MARTIN Franck",v:7}] },
+  { city: "Vernouillet",           lat: 48.9723, lng: 1.9755, total: 5,   n: 1,  lx:8,  ly:4,   people:[{n:"ITIER Sandrine",v:5}] },
+  { city: "Bois-Colombes",         lat: 48.9191, lng: 2.2704, total: 4,   n: 1,  lx:8,  ly:-14, people:[{n:"BECKAERT Christine",v:4}] },
+  { city: "Noisy-le-Roi",          lat: 48.8418, lng: 2.0555, total: 4,   n: 1,  lx:8,  ly:4,   people:[{n:"MALBRANCKE Thierry",v:4}] },
+];
+
+function getColor(t) {
+  if (t >= 151) return "#E53935";
+  if (t >= 81)  return "#FF7043";
+  if (t >= 31)  return "#FFC107";
+  return "#4CAF50";
+}
+
+cities.forEach(d => {
+  const color = getColor(d.total);
+  const S = 18;
+
+  const icon = L.divIcon({
+    className: '',
+    html: `<div style="width:${S}px;height:${S}px;border-radius:50%;background:${color};border:2px solid #fff;box-shadow:0 1px 3px rgba(0,0,0,0.3);display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:700;color:#fff;font-family:'Helvetica Neue',Arial,sans-serif;margin-left:-${S/2}px;margin-top:-${S/2}px;">${d.n > 1 ? d.n : ''}</div>`,
+    iconSize: [0,0], iconAnchor: [0,0]
+  });
+
+  const marker = L.marker([d.lat, d.lng], { icon }).addTo(map);
+  const rows = d.people.map(p=>`<div style="display:flex;justify-content:space-between;gap:20px;font-size:11px;padding:1px 0;"><span>${p.n}</span><b>${p.v}</b></div>`).join('');
+  marker.bindTooltip(`<div style="font-family:'Helvetica Neue',Arial,sans-serif;min-width:180px;"><div style="font-weight:700;font-size:12px;margin-bottom:5px;">${d.city} — ${d.total} int.</div>${rows}</div>`,
+    { direction:'top', offset:[0,-12], className:'tip-clean' });
+
+  L.marker([d.lat, d.lng], {
+    icon: L.divIcon({
+      className:'',
+      html:`<span style="position:absolute;left:${d.lx}px;top:${d.ly}px;font-size:10.5px;font-family:'Helvetica Neue',Arial,sans-serif;font-weight:600;color:#111;text-shadow:1px 1px 2px #fff,-1px 1px 2px #fff,1px -1px 2px #fff,-1px -1px 2px #fff,0 0 4px #fff;white-space:nowrap;pointer-events:none;">${d.city}</span>`,
+      iconSize:[0,0], iconAnchor:[0,0]
+    }), interactive:false
+  }).addTo(map);
+});
+</script>
+<style>
+.tip-clean{background:#fff!important;border:0.5px solid #ddd!important;border-radius:8px!important;padding:8px 12px!important;box-shadow:0 2px 8px rgba(0,0,0,0.08)!important;color:#222!important;}
+.tip-clean::before{display:none;}
+</style>
